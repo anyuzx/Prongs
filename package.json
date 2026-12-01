@@ -93,7 +93,7 @@
     "markdown-it-toc-done-right": "^4.1.0",
     "postcss-csso": "^6.0.0",
     "shelljs": "^0.8.5",
-    "terser": "^4.7.0",
+    "terser": "^4.8.2",
     "typeset": "^0.3.4",
     "typography": "^0.16.19",
     "typography-theme-bootstrap": "^0.16.19",
