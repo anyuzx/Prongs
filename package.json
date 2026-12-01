@@ -72,7 +72,7 @@
     "dayjs": "^1.8.28",
     "highlight.js": "^10.4.1",
     "htm": "^3.0.4",
-    "html-minifier": "^4.0.0",
+    "html-minifier": "^5.5.0",
     "htmlparser2": "7.2.0",
     "js-yaml": "^4.3.2",
     "make-dir": "^3.1.0",
@@ -94,7 +94,7 @@
     "postcss-csso": "^6.0.0",
     "shelljs": "^0.8.5",
     "terser": "^4.7.0",
-    "typeset": "^0.3.4",
+    "typeset": "^0.4.0",
     "typography": "^0.16.19",
     "typography-theme-bootstrap": "^0.16.19",
     "workbox-build": "^7.4.1"
