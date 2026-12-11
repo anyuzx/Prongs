@@ -6,6 +6,7 @@ tags:
   - polymer
   - flow matching
 disableKatex: true
+TOC: true
 templateEngineOverride: njk
 script:
   - src: /assets/demos/copolymer-flow-matching/demo.js
@@ -16,6 +17,16 @@ script:
 {% raw %}
 <link rel="stylesheet" href="/assets/demos/copolymer-flow-matching/demo.css">
 <noscript><style>.copolymer-demo .js-only-widget { display: none !important; }</style></noscript>
+<nav class="table-of-contents" aria-label="Table of contents">
+  <ol>
+    <li><a href="#copolymers-and-simulations">Copolymers, sequences, and simulation data</a></li>
+    <li><a href="#conditional-distribution">Conditional distributions and generative modeling</a></li>
+    <li><a href="#flow-matching">Flow matching: generic formulation vs. this model</a></li>
+    <li><a href="#architecture-and-training">Model architecture and training</a></li>
+    <li><a href="#demonstration">Demonstration on held-out N = 128 sequences</a></li>
+    <li><a href="#where-model-differs">Limitations of this toy model</a></li>
+  </ol>
+</nav>
 <div class="copolymer-demo flow">
 <p>In this post, I will demonstrate how a flow matching model can generate a structural ensemble for a given copolymer sequence. I use a simple two-letter toy polymer of length <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>128</mn></mrow><annotation encoding="application/x-tex">N = 128</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">128</span></span></span></span> to make two ideas concrete: what it means to learn a conditional probability distribution over 3D structures, and how flow matching turns one random starting draw into a new polymer conformation.</p>
 
