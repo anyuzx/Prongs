@@ -70,6 +70,7 @@ module.exports = function(config) {
   // add passthrough copy
   config.addPassthroughCopy({"src/assets/favicon/*": "/"});
   config.addPassthroughCopy("src/assets/images");
+  config.addPassthroughCopy("src/assets/demos");
   config.addPassthroughCopy("src/assets/fonts");
   config.ignores.add("src/assets/fonts/**/*.md");
   config.addPassthroughCopy("src/admin/config.yml");
