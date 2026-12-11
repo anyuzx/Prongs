@@ -1185,8 +1185,122 @@
       }
     );
 
+    // ----- Section 4: Flow trajectory animation (Seq 250, 2 independent prior draws) -----
+    const MOVIE = JSON.parse(document.getElementById("n128-flow-movie-data").textContent);
+    const movieDrawCoords = MOVIE.draws.map((d) => decodeInt16(d.coords));
+    const movieViewer = new PolymerViewer3D(document.getElementById("movie-3d-canvas"));
+    const movieSlider = document.getElementById("movie-slider");
+    const moviePlayBtn = document.getElementById("movie-play");
+    const movieReplayBtn = document.getElementById("movie-replay");
+    const movieDraw1Btn = document.getElementById("movie-draw-1");
+    const movieDraw2Btn = document.getElementById("movie-draw-2");
+    const movieResetBtn = document.getElementById("movie-reset");
+    const movieFrameInfo = document.getElementById("movie-frame-info");
+    const movieTimeReadout = document.getElementById("movie-time-readout");
+
+    const MOVIE_DURATION_MS = 6000;
+    const movieSteps = MOVIE.n_steps;
+    const movieStride = MOVIE.n_beads * 3;
+    let movieDrawIdx = 0;
+    let movieStep = 0;
+    let moviePlaying = false;
+    let movieRafId = null;
+    let moviePlayStartTime = 0;
+    let moviePlayStartStep = 0;
+
+    function renderMovieFrame() {
+      const draw = MOVIE.draws[movieDrawIdx];
+      const coordsAll = movieDrawCoords[movieDrawIdx];
+      const offset = movieStep * movieStride;
+      const frameCoords = coordsAll.subarray(offset, offset + movieStride);
+      const tVal = movieStep / movieSteps;
+      movieViewer.setData(frameCoords, MOVIE.sequence_ab, MOVIE.scale_rad);
+      movieSlider.value = String(movieStep);
+      movieSlider.setAttribute(
+        "aria-valuetext",
+        "t = " + tVal.toFixed(2) + ", step " + movieStep + " of " + movieSteps
+      );
+      movieTimeReadout.textContent = "t = " + tVal.toFixed(2) + " (" + movieStep + " / " + movieSteps + ")";
+      movieFrameInfo.textContent =
+        draw.label + " | t = " + tVal.toFixed(2) + " (" + movieStep + "/" + movieSteps + ") | Rg = " + draw.rg[movieStep].toFixed(2) + " σ";
+      movieDraw1Btn.setAttribute("aria-pressed", String(movieDrawIdx === 0));
+      movieDraw2Btn.setAttribute("aria-pressed", String(movieDrawIdx === 1));
+    }
+
+    function stopMoviePlayback() {
+      moviePlaying = false;
+      if (movieRafId !== null) {
+        cancelAnimationFrame(movieRafId);
+        movieRafId = null;
+      }
+      moviePlayBtn.textContent = "Play";
+      moviePlayBtn.setAttribute("aria-pressed", "false");
+    }
+
+    function movieTick(now) {
+      if (!moviePlaying) return;
+      const elapsed = Math.max(0, now - moviePlayStartTime);
+      const targetStep = Math.min(
+        movieSteps,
+        moviePlayStartStep + Math.floor((elapsed / MOVIE_DURATION_MS) * movieSteps)
+      );
+      if (targetStep !== movieStep) {
+        movieStep = targetStep;
+        renderMovieFrame();
+      }
+      if (movieStep >= movieSteps) {
+        movieStep = movieSteps;
+        renderMovieFrame();
+        stopMoviePlayback();
+        return;
+      }
+      movieRafId = requestAnimationFrame(movieTick);
+    }
+
+    function startMoviePlayback() {
+      if (movieStep >= movieSteps) {
+        movieStep = 0;
+        renderMovieFrame();
+      }
+      moviePlaying = true;
+      moviePlayStartTime = performance.now();
+      moviePlayStartStep = movieStep;
+      moviePlayBtn.textContent = "Pause";
+      moviePlayBtn.setAttribute("aria-pressed", "true");
+      if (movieRafId !== null) cancelAnimationFrame(movieRafId);
+      movieRafId = requestAnimationFrame(movieTick);
+    }
+
+    function selectMovieDraw(idx) {
+      stopMoviePlayback();
+      movieDrawIdx = idx;
+      movieStep = 0;
+      renderMovieFrame();
+    }
+
+    moviePlayBtn.addEventListener("click", () => {
+      if (moviePlaying) stopMoviePlayback();
+      else startMoviePlayback();
+    });
+    movieReplayBtn.addEventListener("click", () => {
+      stopMoviePlayback();
+      movieStep = 0;
+      renderMovieFrame();
+      startMoviePlayback();
+    });
+    movieSlider.addEventListener("input", () => {
+      stopMoviePlayback();
+      const v = Math.max(0, Math.min(movieSteps, parseInt(movieSlider.value, 10) || 0));
+      movieStep = v;
+      renderMovieFrame();
+    });
+    movieDraw1Btn.addEventListener("click", () => selectMovieDraw(0));
+    movieDraw2Btn.addEventListener("click", () => selectMovieDraw(1));
+    movieResetBtn.addEventListener("click", () => movieViewer.resetView());
+
     function renderAll() {
       updateSimViewer();
+      renderMovieFrame();
       drawLossChart();
       updateDemoAll();
     }
@@ -1197,6 +1311,7 @@
       resizeTimer = setTimeout(() => {
         simStrip.draw();
         simViewer.draw();
+        movieViewer.draw();
         drawLossChart();
         demoStrip.draw();
         demoViewer.draw();

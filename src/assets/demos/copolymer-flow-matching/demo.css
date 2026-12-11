@@ -1466,3 +1466,60 @@ body {
       color: var(--site-muted);
       margin-bottom: 0.65rem;
     }
+
+    /* Flow trajectory animation controls */
+    .movie-legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.35rem 0.75rem;
+      font-size: 0.78rem;
+      color: var(--site-muted);
+      margin-bottom: 0.45rem;
+    }
+    .movie-slider-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem 0.65rem;
+      margin-bottom: 0.55rem;
+    }
+    .movie-slider-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--site-ink);
+      white-space: nowrap;
+    }
+    .movie-slider {
+      flex: 1 1 160px;
+      min-width: 0;
+      margin: 0;
+      height: 1.65rem;
+      accent-color: var(--site-accent);
+      cursor: pointer;
+    }
+    .movie-time-readout {
+      font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--site-ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      min-width: 18.5ch;
+      text-align: right;
+    }
+    @media (max-width: 639px) {
+      .movie-time-readout {
+        min-width: 0;
+        text-align: left;
+      }
+    }
+    .movie-play-btn {
+      min-width: 4.4rem;
+    }
+    #flow-movie-figure .viewer-overlay-tl {
+      max-width: calc(100% - 1.1rem);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }

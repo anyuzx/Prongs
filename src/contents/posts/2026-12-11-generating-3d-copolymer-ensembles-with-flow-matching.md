@@ -143,6 +143,47 @@ c-1 5-5 9-11 9h-2L532 67 19 159h-2c-5 0-9-4-11-9l-5-22c-1-6 2-12 8-13z'/></svg><
           <p><strong>Flow time vs. simulation time.</strong> Here <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">t \in [0, 1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6542em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span> measures progress along the generation path from a Gaussian starting draw <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">X_0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> to a finished conformation <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">X_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>. The intermediate states <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">X_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> are steps in the generation algorithm, not successive snapshots in physical time.</p>
         </div>
 
+        <figure id="flow-movie-figure">
+          <div class="widget-box js-only-widget" id="flow-movie-widget">
+            <div class="widget-header">
+              <div class="widget-title">From a prior draw to a polymer structure</div>
+              <div class="widget-badge">Seq 250 (64A / 64B) &middot; 80-step flow</div>
+            </div>
+            <div class="movie-legend-row">
+              <span class="seq-legend">
+                <span><span class="swatch" style="background:var(--monomer-a)"></span>Monomer A</span>
+                <span><span class="swatch" style="background:var(--monomer-b)"></span>Monomer B</span>
+              </span>
+              <span class="font-mono">Fixed camera &amp; common scale</span>
+            </div>
+            <div class="viewer-stage">
+              <canvas id="movie-3d-canvas" class="viewer-canvas" tabindex="0" aria-label="Interactive 3D flow trajectory from a prior draw to a generated 128-bead copolymer conformation"></canvas>
+              <div class="viewer-overlay-tl" id="movie-frame-info"></div>
+              <div class="viewer-overlay-bl">Drag to rotate &middot; WASD / R when focused</div>
+            </div>
+            <div class="movie-slider-row">
+              <label class="movie-slider-label" for="movie-slider">Flow time</label>
+              <input type="range" id="movie-slider" class="movie-slider" min="0" max="80" step="1" value="0" aria-label="Flow time">
+              <output id="movie-time-readout" class="movie-time-readout" for="movie-slider">t = 0.00 (0 / 80)</output>
+            </div>
+            <div class="ctrl-bar">
+              <div class="ctrl-group">
+                <button type="button" class="btn-sm movie-play-btn" id="movie-play" aria-pressed="false">Play</button>
+                <button type="button" class="btn-sm" id="movie-replay">Replay</button>
+              </div>
+              <div class="ctrl-group">
+                <div class="ctrl-group" role="group" aria-label="Select starting prior draw">
+                  <button type="button" class="btn-sm" id="movie-draw-1" aria-pressed="true">Draw 1</button>
+                  <button type="button" class="btn-sm" id="movie-draw-2" aria-pressed="false">Draw 2</button>
+                </div>
+                <button type="button" class="btn-sm" id="movie-reset">Reset view</button>
+              </div>
+            </div>
+          </div>
+          <noscript><div class="note"><p>JavaScript is disabled, so the interactive flow animation is hidden. The precomputed trajectories follow two independent draws from the sequence-conditioned Gaussian prior for Seq 250 across 80 flow steps (t = 0 to t = 1) to two distinct 3D conformations.</p></div></noscript>
+          <figcaption>Both runs start from the same A/B sequence. Each starts with a different draw from the prior and follows the learned flow to a new conformation. The slider shows progress through generation (precomputed offline, no live inference).</figcaption>
+        </figure>
+
         <h2 id="architecture-and-training">Model architecture and training <a href="#architecture-and-training" class="header-anchor">#</a></h2>
 
         <p>At a high level, the model separates sequence understanding from 3D geometric refinement. The diagram below summarizes the main data flow.</p>
@@ -419,3 +460,4 @@ c-1 5-5 9-11 9h-2L532 67 19 159h-2c-5 0-9-4-11-9l-5-22c-1-6 2-12 8-13z'/></svg><
 </div>
 {% endraw %}
 <script id="n128-blog-data" type="application/json">{% include "data/copolymer-flow-matching.json" %}</script>
+<script id="n128-flow-movie-data" type="application/json">{% include "data/copolymer-flow-movie.json" %}</script>
