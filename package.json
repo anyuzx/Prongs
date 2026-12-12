@@ -95,7 +95,7 @@
     "postcss-csso": "^6.0.0",
     "shelljs": "^0.8.5",
     "terser": "^4.7.0",
-    "typeset": "^0.3.4",
+    "typeset": "^0.3.7",
     "typography": "^0.16.19",
     "typography-theme-bootstrap": "^0.16.19",
     "workbox-build": "^7.4.1"
