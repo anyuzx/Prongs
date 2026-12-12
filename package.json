@@ -9,6 +9,7 @@
   "main": "index.html",
   "scripts": {
     "clean": "rm -rf dist",
+    "citations:update": "node scripts/update-scholar.js",
     "11ty:debug": "DEBUG=Eleventy* npx @11ty/eleventy --dryrun",
     "serve": "npx @11ty/eleventy --serve",
     "build:11ty": "npx @11ty/eleventy",
