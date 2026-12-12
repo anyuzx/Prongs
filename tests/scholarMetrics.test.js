@@ -165,3 +165,51 @@ test("Scholar refresh decodes the profile's declared ISO-8859-1 charset", async 
   });
   assert.equal(result.papers[normalizeTitle("Café research")].title, "Café research");
 });
+
+test("an unavailable Scholar profile on the next deploy keeps the last successful counts", async t => {
+  const h = await harness(t);
+  const buildCachePath = path.join(path.dirname(h.cachePath), ".cache", "scholar.json");
+  const messages = [];
+  const options = { ...h, fetchRemote: true, buildCachePath,
+    logger: { ...h.logger, info: message => messages.push(message) } };
+  const refreshed = await loadScholarMetrics({
+    ...options, request: async () => ({ status: 200, data: profile(row("A known paper", "15")) })
+  });
+  assert.equal((await h.read()).papers.aknownpaper.citations, 10, "Git snapshot stays separate");
+  assert.match(messages[0], /Verified 1 records.*1 changed/);
+  let calls = 0;
+  const blocked = async () => { calls++; throw { response: { status: 429 } }; };
+  const next = await loadScholarMetrics({ ...options, request: blocked });
+  assert.deepEqual(next, refreshed);
+  assert.equal(calls, 0, "a fresh build cache prevents repeated requests");
+  const later = await loadScholarMetrics({
+    ...options, request: blocked, now: () => Date.parse(NOW) + CACHE_TTL_MS
+  });
+  assert.equal(calls, 1);
+  assert.deepEqual(later, refreshed);
+  assert.match(h.warnings[0], /HTTP 429.*2026-10-31/);
+});
+
+test("Git and Netlify snapshots use each paper's newest verification, even for lower counts", async t => {
+  const git = parseScholarProfile(profile(row("Newer in Git", "12")), { now: NOW });
+  Object.assign(git.papers, snapshot("Newer on Netlify", 6).papers);
+  const build = parseScholarProfile(profile(row("Newer on Netlify", "8")), { now: NOW });
+  Object.assign(build.papers, snapshot("Newer in Git", 15).papers);
+  const h = await harness(t, git);
+  const buildCachePath = path.join(path.dirname(h.cachePath), "netlify.json");
+  await fs.writeFile(buildCachePath, JSON.stringify(build));
+  const result = await loadScholarMetrics({ ...h, buildCachePath, fetchRemote: true });
+  assert.equal(result.papers.neweringit.citations, 12);
+  assert.equal(result.papers.neweronnetlify.citations, 8);
+  await fs.writeFile(buildCachePath, "invalid json");
+  assert.deepEqual(await loadScholarMetrics({ ...h, buildCachePath, fetchRemote: false }), git);
+});
+
+test("an explicit local update reports failure rather than claiming old counts are fresh", async t => {
+  const h = await harness(t);
+  const before = await h.read();
+  await assert.rejects(loadScholarMetrics({
+    ...h, fetchRemote: true, strict: true, request: async () => ({ status: 429 })
+  }), /HTTP 429/);
+  assert.deepEqual(await h.read(), before);
+});

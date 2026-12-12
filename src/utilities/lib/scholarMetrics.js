@@ -145,22 +145,45 @@ function decodeResponse(response) {
   throw new Error("Scholar returned an invalid response");
 }
 
+// A partial listing can leave individual papers older than the snapshot itself.
+// Prefer the most recently verified count for each paper, even if it decreased.
+function mergeSnapshots(saved, other) {
+  const papers = { ...saved.papers };
+  let updatedAt = saved.updatedAt;
+  for (const [key, paper] of Object.entries(other.papers)) {
+    if (!papers[key] || Date.parse(paper.updatedAt) > Date.parse(papers[key].updatedAt)) {
+      papers[key] = paper;
+      if (!updatedAt || Date.parse(paper.updatedAt) > Date.parse(updatedAt)) updatedAt = paper.updatedAt;
+    }
+  }
+  return { profileUrl: PROFILE_URL, updatedAt, papers };
+}
+
 async function loadScholarMetrics({
   fetchRemote = process.env.FETCH_REMOTE_DATA === "1" || process.env.ELEVENTY_FETCH_REMOTE === "1",
   request = axios.get,
   now = Date.now,
   cachePath = CACHE_PATH,
+  buildCachePath,
+  strict = false,
   logger = console
 } = {}) {
-  const cached = await readCache(cachePath);
+  const saved = await readCache(cachePath);
+  const cached = buildCachePath ? mergeSnapshots(saved, await readCache(buildCachePath)) : saved;
+  if (!fetchRemote) return cached;
   const checkedAt = timestamp(now);
   const age = Date.parse(checkedAt) - Date.parse(cached.updatedAt);
-  if (!fetchRemote || (Object.keys(cached.papers).length > 0 && age >= 0 && age < CACHE_TTL_MS)) return cached;
+  const count = Object.keys(cached.papers).length;
+  if (count > 0 && age >= 0 && age < CACHE_TTL_MS) {
+    logger.info?.(`[scholar] Using ${count} records from ${cached.updatedAt} (less than 24 hours old).`);
+    return cached;
+  }
 
   let refreshed;
+  let response;
   try {
     // One public profile listing, with no retries, search queries, or pagination.
-    const response = await request(`${PROFILE_URL}&pagesize=100`, {
+    response = await request(`${PROFILE_URL}&pagesize=100`, {
       timeout: 7000,
       responseType: "arraybuffer",
       maxContentLength: 2 * 1024 * 1024,
@@ -169,18 +192,28 @@ async function loadScholarMetrics({
     });
     refreshed = parseScholarProfile(decodeResponse(response), { now: checkedAt });
   } catch (error) {
-    const reason = error.response?.status ? `HTTP ${error.response.status}` :
+    const status = error.response?.status ?? response?.status;
+    const reason = status && status !== 200 ? `HTTP ${status}` :
       error.code === "ECONNABORTED" || error.code === "ETIMEDOUT" ? "request timed out" :
-        "response unavailable or invalid";
-    logger.warn(`[scholar] ${reason}; keeping ${Object.keys(cached.papers).length} cached citation records.`);
+        response ? "profile or citation data could not be verified" : "network request failed";
+    const message = `[scholar] ${reason}; keeping ${count} cached citation records` +
+      (cached.updatedAt ? ` from ${cached.updatedAt}.` : ".");
+    if (strict) throw new Error(message);
+    logger.warn(message);
     return cached;
   }
 
   const merged = { ...refreshed, papers: { ...cached.papers, ...refreshed.papers } };
+  const verified = Object.keys(refreshed.papers);
+  const changed = verified.filter(key => cached.papers[key]?.citations !== refreshed.papers[key].citations);
+  const retained = Object.keys(merged.papers).length - verified.length;
+  logger.info?.(`[scholar] Verified ${verified.length} records at ${checkedAt}; ${changed.length} changed, ${retained} retained from earlier snapshots.`);
+  const destination = buildCachePath || cachePath;
   try {
-    await fs.mkdir(path.dirname(cachePath), { recursive: true });
-    await fs.writeFile(cachePath, `${JSON.stringify(merged, null, 2)}\n`, "utf8");
+    await fs.mkdir(path.dirname(destination), { recursive: true });
+    await fs.writeFile(destination, `${JSON.stringify(merged, null, 2)}\n`, "utf8");
   } catch {
+    if (strict) throw new Error("[scholar] Could not save the refreshed citation snapshot.");
     logger.warn("[scholar] Refreshed counts are available, but the citation cache could not be saved.");
   }
   return merged;

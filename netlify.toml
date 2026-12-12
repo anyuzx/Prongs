@@ -5,6 +5,9 @@
 [build.environment]
   NODE_VERSION = "22"
 
+[[plugins]]
+  package = "./plugins/scholar-cache"
+
 #[[plugins]]
 #  package = "netlify-plugin-no-more-404"
 #  [plugins.inputs]
